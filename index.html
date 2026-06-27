@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة التمويل العقاري الذكية</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #27ae60;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --text-muted: #7f8c8d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 900px;
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            grid-column: 1 / -1;
+            text-align: center;
+            font-size: 1.8rem;
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 4px;
+            background: var(--accent-color);
+            margin: 8px auto 0;
+            border-radius: 2px;
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 0.95rem;
+        }
+
+        select, input {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+            background-color: #fafafa;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--accent-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(39, 174, 96, 0.1);
+        }
+
+        .results-section {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .result-title {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-weight: bold;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .result-value {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .highlight-green {
+            color: var(--accent-color);
+        }
+
+        .highlight-main {
+            font-size: 1.4rem;
+            color: #e74c3c;
+        }
+
+        .badge {
+            background: #e1f5fe;
+            color: #0288d1;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>حاسبة التمويل العقاري الذكية</h2>
+
+    <div class="input-section">
+        <div class="form-group">
+            <label for="salary">الراتب الشهري (ريال)</label>
+            <select id="salary" onchange="calculateFinance()">
+                <option value="12500">12,500</option>
+                <option value="13000">13,000</option>
+                <option value="13500">13,500</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="property-value">قيمة العقار (ريال)</label>
+            <input type="number" id="property-value" value="1000000" min="300000" step="10000" oninput="calculateFinance()">
+        </div>
+
+        <div class="form-group">
+            <label for="interest-rate">نسبة ربح البنك السنوية (%)</label>
+            <select id="interest-rate" onchange="calculateFinance()">
+                <option value="3.5">3.5 %</option>
+                <option value="4.0">4.0 %</option>
+                <option value="4.25">4.25 %</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="years">عدد سنوات التمويل</label>
+            <select id="years" onchange="calculateFinance()">
+                <option value="12">12 سنة</option>
+                <option value="15">15 سنة</option>
+                <option value="18">18 سنة</option>
+                <option value="20" selected>20 سنة</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="results-section">
+        <div class="result-title">تفاصيل الحسبة المالية</div>
+        
+        <div class="result-item">
+            <span class="result-label">مبلغ التمويل <small>(بعد خصم الدعم 260,000)</small>:</span>
+            <span class="result-value" id="net-finance-val">0 ريال</span>
+        </div>
+
+        <div class="result-item">
+            <span class="result-label">إجمالي ربح البنك الثابت:</span>
+            <span class="result-value highlight-green" id="bank-profit-val">0 ريال</span>
+        </div>
+
+        <div class="result-item">
+            <span class="result-label">إجمالي المبلغ (التمويل + الربح):</span>
+            <span class="result-value" id="total-amount-val">0 ريال</span>
+        </div>
+
+        <div class="result-item">
+            <span class="result-label">القسط الشهري المتوقع:</span>
+            <span class="result-value highlight-main" id="monthly-installment-val">0 ريال</span>
+        </div>
+
+        <div class="result-item">
+            <span class="result-label">نسبة الاستقطاع من الراتب:</span>
+            <span class="result-value" id="deduction-percentage-val">0 %</span>
+        </div>
+
+        <div class="result-item">
+            <span class="result-label">المتبقي من الراتب بعد القسط:</span>
+            <span class="result-value" id="remaining-salary-val">0 ريال</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculateFinance() {
+        // جلب المدخلات
+        const salary = parseFloat(document.getElementById('salary').value);
+        const propertyValue = parseFloat(document.getElementById('property-value').value) || 0;
+        const interestRate = parseFloat(document.getElementById('interest-rate').value) / 100;
+        const years = parseInt(document.getElementById('years').value);
+        
+        const supportAmount = 260000;
+
+        // 1. حساب صافي مبلغ التمويل
+        let netFinance = propertyValue - supportAmount;
+        if (netFinance < 0) netFinance = 0; // لضمان عدم ظهور أرقام سالبة
+
+        // 2. حساب ربح البنك الثابت (النسبة × عدد السنوات × مبلغ التمويل)
+        const bankProfit = netFinance * interestRate * years;
+
+        // 3. إجمالي المبلغ كامل
+        const totalAmount = netFinance + bankProfit;
+
+        // 4. حساب القسط الشهري (إجمالي المبلغ ÷ عدد الشهور)
+        const totalMonths = years * 12;
+        const monthlyInstallment = totalMonths > 0 ? (totalAmount / totalMonths) : 0;
+
+        // 5. نسبة الاستقطاع من الراتب
+        const deductionPercentage = (monthlyInstallment / salary) * 100;
+
+        // 6. المتبقي من الراتب
+        const remainingSalary = salary - monthlyInstallment;
+
+        // تحديث الواجهة وتنسيق الأرقام لتبدو واضحة للعين
+        document.getElementById('net-finance-val').innerText = formatCurrency(netFinance);
+        document.getElementById('bank-profit-val').innerText = formatCurrency(bankProfit);
+        document.getElementById('total-amount-val').innerText = formatCurrency(totalAmount);
+        document.getElementById('monthly-installment-val').innerText = formatCurrency(monthlyInstallment);
+        document.getElementById('deduction-percentage-val').innerText = deductionPercentage.toFixed(2) + ' %';
+        document.getElementById('remaining-salary-val').innerText = formatCurrency(remainingSalary);
+    }
+
+    // دالة لتنسيق الأرقام بفاصلة الآلاف
+    function formatCurrency(amount) {
+        return Math.round(amount).toLocaleString('ae-EG') + ' ريال';
+    }
+
+    // تشغيل الحسبة تلقائياً عند فتح الصفحة أول مرة
+    window.onload = calculateFinance;
+</script>
+
+</body>
+</html>
